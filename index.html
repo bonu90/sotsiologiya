@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Пойдём гулять? 💕</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600;1,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(160deg, #fff5f7 0%, #ffeef2 50%, #fff0f5 100%);
+      --card-bg: #ffffff;
+      --primary: #f45d86;
+      --primary-hover: #e54b75;
+      --primary-light: #fff0f4;
+      --primary-border: #f8b4c6;
+      --text-main: #2d1b24;
+      --text-muted: #7a636e;
+      --border-subtle: #f1dfe5;
+      --shadow-card: 0 20px 45px rgba(244, 93, 134, 0.12);
+      --shadow-btn: 0 10px 24px rgba(244, 93, 134, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Плавающие сердечки на фоне */
+    .hearts-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .floating-heart {
+      position: absolute;
+      bottom: -40px;
+      opacity: 0.45;
+      animation: floatUp linear infinite;
+      user-select: none;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(0) rotate(0deg) scale(0.8);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.5;
+      }
+      85% {
+        opacity: 0.4;
+      }
+      100% {
+        transform: translateY(-110vh) rotate(25deg) scale(1.15);
+        opacity: 0;
+      }
+    }
+
+    /* Основная карточка */
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 410px;
+      background: var(--card-bg);
+      border-radius: 30px;
+      padding: 36px 26px 32px;
+      box-shadow: var(--shadow-card);
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+
+    /* Индикатор шагов (точки) */
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      margin-bottom: 22px;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f5d5df;
+      transition: all 0.3s ease;
+    }
+
+    .dot.active {
+      background: var(--primary);
+      transform: scale(1.15);
+    }
+
+    /* Типографика */
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 27px;
+      line-height: 1.25;
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    /* Экраны */
+    .step {
+      display: none;
+      animation: fadeIn 0.35s ease forwards;
+    }
+
+    .step.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Кнопки первого экрана */
+    .intro-actions {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      min-height: 54px;
+      position: relative;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 15px 30px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow-btn);
+      transition: all 0.25s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-primary:disabled {
+      background: #f3c6d3;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .btn-full {
+      width: 100%;
+      margin-top: 22px;
+      padding: 16px 24px;
+    }
+
+    .btn-no {
+      background: #ffffff;
+      color: var(--text-muted);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 999px;
+      padding: 14px 28px;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    /* Список ресторанов (Шаг 1) */
+    .place-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .place-card {
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 16px 18px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: #ffffff;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .place-card:hover {
+      border-color: var(--primary-border);
+    }
+
+    .place-card.selected {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      box-shadow: 0 6px 18px rgba(244, 93, 134, 0.12);
+    }
+
+    .place-icon {
+      font-size: 24px;
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    .place-info {
+      flex: 1;
+    }
+
+    .place-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 3px;
+    }
+
+    .place-type {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    .insta-btn {
+      display: inline-block;
+      padding: 5px 16px;
+      border-radius: 999px;
+      border: 1.5px solid var(--primary);
+      color: var(--primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: none;
+      background: #ffffff;
+      transition: all 0.2s ease;
+    }
+
+    .insta-btn:hover {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Сетка выбора прогулки (Шаг 2) */
+    .walk-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .walk-card {
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 20px 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .walk-card:hover {
+      border-color: var(--primary-border);
+    }
+
+    .walk-card.selected {
+      background: var(--primary-light);
+      border-color: var(--primary);
+      box-shadow: 0 6px 18px rgba(244, 93, 134, 0.12);
+    }
+
+    .walk-emoji {
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .walk-name {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.3;
+    }
+
+    /* Шаг 3: Дата и время */
+    .form-group {
+      text-align: left;
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 8px;
+      padding-left: 4px;
+    }
+
+    .input-box {
+      width: 100%;
+      padding: 15px 18px;
+      border-radius: 18px;
+      border: 1.5px solid var(--border-subtle);
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 500;
+      color: var(--text-main);
+      text-align: center;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .input-box:focus,
+    .input-box.active-picker {
+      border-color: var(--primary);
+    }
+
+    /* Поповер выбора времени в стиле iOS */
+    .time-wrapper {
+      position: relative;
+    }
+
+    .time-popover {
+      display: none;
+      position: absolute;
+      bottom: calc(100% + 12px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 270px;
+      background: rgba(58, 52, 55, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 24px;
+      padding: 16px 16px 14px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+      z-index: 20;
+      color: #ffffff;
+    }
+
+    .time-popover.open {
+      display: block;
+      animation: popIn 0.2s ease forwards;
+    }
+
+    .time-popover::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 8px;
+      border-style: solid;
+      border-color: rgba(58, 52, 55, 0.96) transparent transparent transparent;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(6px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0) scale(1);
+      }
+    }
+
+    .wheel-container {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      height: 150px;
+      overflow: hidden;
+      margin-bottom: 14px;
+      mask-image: linear-gradient(to bottom, transparent, black 25%, black 75%, transparent);
+      -webkit-mask-image: linear-gradient(to bottom, transparent, black 25%, black 75%, transparent);
+    }
+
+    .wheel-highlight {
+      position: absolute;
+      top: 50%;
+      left: 8px;
+      right: 8px;
+      height: 36px;
+      transform: translateY(-50%);
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      pointer-events: none;
+    }
+
+    .wheel-col {
+      width: 64px;
+      height: 150px;
+      overflow-y: scroll;
+      scroll-snap-type: y mandatory;
+      scrollbar-width: none;
+      padding: 57px 0;
+    }
+
+    .wheel-col::-webkit-scrollbar {
+      display: none;
+    }
+
+    .wheel-item {
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.45);
+      scroll-snap-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      user-select: none;
+    }
+
+    .wheel-item.selected {
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 22px;
+    }
+
+    .popover-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-reset {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 16px;
+      font-size: 13.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-confirm-time {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #2f9cf4;
+      color: #ffffff;
+      border: none;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    /* Финальный экран */
+    .summary-box {
+      background: var(--primary-light);
+      border: 1.5px solid var(--primary-border);
+      border-radius: 20px;
+      padding: 18px;
+      text-align: left;
+      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      gap: 10px;
+    }
+
+    .summary-key {
+      color: var(--text-muted);
+    }
+
+    .summary-val {
+      font-weight: 600;
+      color: var(--text-main);
+      text-align: right;
+    }
+
+    .btn-copy {
+      background: #ffffff;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+      border-radius: 999px;
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-copy:hover {
+      background: var(--primary-light);
+    }
+
+    .back-link {
+      display: inline-block;
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Плавающие сердечки -->
+  <div class="hearts-container" id="heartsContainer"></div>
+
+  <main class="card">
+    <!-- ЭКРАН 0: Приветствие -->
+    <section class="step active" id="step-0">
+      <div class="eyebrow">ЛИЧНОЕ СООБЩЕНИЕ</div>
+      <h1>Вот и промежуточные закончились, теперь можно и погулять 👋</h1>
+      <p class="subtitle">Давай выберем, куда сходим и чем займёмся?</p>
+      <div class="intro-actions">
+        <button class="btn-primary" id="btnYes">Давай 💕</button>
+        <button class="btn-no" id="btnNo">Нет</button>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 1: Выбор ресторана -->
+    <section class="step" id="step-1">
+      <div class="dots">
+        <span class="dot active"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+      <h1>Где встретимся?</h1>
+      <p class="subtitle">Выбери место, куда тебе хочется</p>
+
+      <div class="place-list" id="placeList">
+        <div class="place-card" data-value="Shashleek.uz">
+          <div class="place-icon">🍽️</div>
+          <div class="place-info">
+            <div class="place-title">Shashleek.uz</div>
+            <div class="place-type">Ресторан</div>
+            <a href="https://www.instagram.com/shashleek.uz?jplx=MWNpdGk0Z3NxdXByNA==" target="_blank" rel="noopener noreferrer" class="insta-btn" onclick="event.stopPropagation()">Instagram</a>
+          </div>
+        </div>
+
+        <div class="place-card" data-value="Bufet 17">
+          <div class="place-icon">☕</div>
+          <div class="place-info">
+            <div class="place-title">Bufet 17</div>
+            <div class="place-type">Кафе</div>
+            <a href="https://www.instagram.com/bufet.17?knvt=bWs4cGg1emM1M2Z5" target="_blank" rel="noopener noreferrer" class="insta-btn" onclick="event.stopPropagation()">Instagram</a>
+          </div>
+        </div>
+
+        <div class="place-card" data-value="Zohid Kebab">
+          <div class="place-icon">🍲</div>
+          <div class="place-info">
+            <div class="place-title">Zohid Kebab</div>
+            <div class="place-type">Ресторан</div>
+            <a href="https://www.instagram.com/zohidkebab.tashkent?hvrq=MW55bm4yZTZ5N3Jjag==" target="_blank" rel="noopener noreferrer" class="insta-btn" onclick="event.stopPropagation()">Instagram</a>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary btn-full" id="nextToStep2" disabled>Дальше →</button>
+    </section>
+
+    <!-- ЭКРАН 2: Куда пойти гулять -->
+    <section class="step" id="step-2">
+      <div class="dots">
+        <span class="dot active"></span>
+        <span class="dot active"></span>
+        <span class="dot"></span>
+      </div>
+      <h1>Куда пойдём гулять?</h1>
+      <p class="subtitle">Выбери локацию для прогулки</p>
+
+      <div class="walk-grid" id="walkGrid">
+        <div class="walk-card" data-value="Tashkent City">
+          <div class="walk-emoji">🏙️</div>
+          <div class="walk-name">Tashkent City</div>
+        </div>
+
+        <div class="walk-card" data-value="Ботанический сад">
+          <div class="walk-emoji">🌿</div>
+          <div class="walk-name">Ботанический сад</div>
+        </div>
+
+        <div class="walk-card" data-value="Lago Park">
+          <div class="walk-emoji">🦢</div>
+          <div class="walk-name">Lago Park</div>
+        </div>
+
+        <div class="walk-card" data-value="Eco Park">
+          <div class="walk-emoji">🌳</div>
+          <div class="walk-name">Eco Park</div>
+        </div>
+      </div>
+
+      <button class="btn-primary btn-full" id="nextToStep3" disabled>Дальше →</button>
+      <button class="back-link" onclick="goToStep(1)">← Назад к выбору заведения</button>
+    </section>
+
+    <!-- ЭКРАН 3: Когда встречаемся -->
+    <section class="step" id="step-3">
+      <div class="dots">
+        <span class="dot active"></span>
+        <span class="dot active"></span>
+        <span class="dot active"></span>
+      </div>
+      <h1>Когда встречаемся?</h1>
+      <p class="subtitle">Выбери дату и время, которое тебе удобно</p>
+
+      <div class="form-group">
+        <label class="form-label" for="dateInput">Дата</label>
+        <input type="date" id="dateInput" class="input-box" />
+      </div>
+
+      <div class="form-group time-wrapper">
+        <label class="form-label">Время</label>
+        <button type="button" id="timeDisplay" class="input-box">18:00</button>
+
+        <!-- Поповер выбора времени -->
+        <div class="time-popover" id="timePopover">
+          <div class="wheel-container">
+            <div class="wheel-highlight"></div>
+            <div class="wheel-col" id="hourWheel"></div>
+            <div class="wheel-col" id="minuteWheel"></div>
+          </div>
+          <div class="popover-actions">
+            <button type="button" class="btn-reset" id="resetTimeBtn">Сбросить</button>
+            <button type="button" class="btn-confirm-time" id="confirmTimeBtn">✓</button>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary btn-full" id="finishBtn">Договорились 💕</button>
+      <button class="back-link" onclick="goToStep(2)">← Назад к выбору прогулки</button>
+    </section>
+
+    <!-- ЭКРАН 4: Итог -->
+    <section class="step" id="step-4">
+      <div class="eyebrow">ВСЁ ГОТОВО</div>
+      <h1>Договорились! 💖</h1>
+      <p class="subtitle">Отправь мне этот план, чтобы я всё организовал</p>
+
+      <div class="summary-box">
+        <div class="summary-row">
+          <span class="summary-key">Заведение:</span>
+          <span class="summary-val" id="sumPlace">—</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-key">Прогулка:</span>
+          <span class="summary-val" id="sumWalk">—</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-key">Дата:</span>
+          <span class="summary-val" id="sumDate">—</span>
+        </div>
+        <div class="summary-row">
+          <span class="summary-key">Время:</span>
+          <span class="summary-val" id="sumTime">—</span>
+        </div>
+      </div>
+
+      <a id="tgShareBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-primary btn-full" style="text-decoration: none;">
+        Отправить ответ в Telegram ✈️
+      </a>
+      <button type="button" class="btn-copy" id="copyBtn">Скопировать текст ответа</button>
+    </section>
+  </main>
+
+  <script>
+    // Состояние выбора
+    const state = {
+      place: '',
+      walk: '',
+      date: '',
+      hour: '18',
+      minute: '00'
+    };
+
+    // Генерация плавающих сердечек
+    const heartsContainer = document.getElementById('heartsContainer');
+    const heartSymbols = ['💗', '💕', '💖', '🩷'];
+    for (let i = 0; i < 16; i++) {
+      const heart = document.createElement('div');
+      heart.className = 'floating-heart';
+      heart.textContent = heartSymbols[i % heartSymbols.length];
+      heart.style.left = Math.random() * 100 + 'vw';
+      heart.style.fontSize = (14 + Math.random() * 12) + 'px';
+      heart.style.animationDuration = (9 + Math.random() * 10) + 's';
+      heart.style.animationDelay = (-Math.random() * 15) + 's';
+      heartsContainer.appendChild(heart);
+    }
+
+    // Навигация между шагами
+    function goToStep(stepIndex) {
+      document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+      document.getElementById('step-' + stepIndex).classList.add('active');
+    }
+
+    // Экран 0: Убегающая кнопка "Нет" и переход по "Давай"
+    const btnYes = document.getElementById('btnYes');
+    const btnNo = document.getElementById('btnNo');
+    let noCount = 0;
+    const noPhrases = ['Нет', 'Точно нет?', 'Подумай ещё 😊', 'Не попадёшь 😜', 'Ну давай! 💕'];
+
+    function dodgeNoButton() {
+      noCount++;
+      const maxX = 95;
+      const maxY = 55;
+      const randX = (Math.random() * 2 - 1) * maxX;
+      const randY = (Math.random() * 2 - 1) * maxY;
+      btnNo.style.transform = `translate(${randX}px, ${randY}px)`;
+      if (noCount < noPhrases.length) {
+        btnNo.textContent = noPhrases[noCount];
+      }
+    }
+
+    btnNo.addEventListener('mouseover', dodgeNoButton);
+    btnNo.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      dodgeNoButton();
+    });
+    btnNo.addEventListener('click', (e) => {
+      e.preventDefault();
+      dodgeNoButton();
+    });
+
+    btnYes.addEventListener('click', () => goToStep(1));
+
+    // Экран 1: Выбор ресторана
+    const placeCards = document.querySelectorAll('#placeList .place-card');
+    const nextToStep2 = document.getElementById('nextToStep2');
+
+    placeCards.forEach(card => {
+      card.addEventListener('click', () => {
+        placeCards.forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        state.place = card.dataset.value;
+        nextToStep2.disabled = false;
+      });
+    });
+
+    nextToStep2.addEventListener('click', () => goToStep(2));
+
+    // Экран 2: Выбор места для прогулки
+    const walkCards = document.querySelectorAll('#walkGrid .walk-card');
+    const nextToStep3 = document.getElementById('nextToStep3');
+
+    walkCards.forEach(card => {
+      card.addEventListener('click', () => {
+        walkCards.forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        state.walk = card.dataset.value;
+        nextToStep3.disabled = false;
+      });
+    });
+
+    nextToStep3.addEventListener('click', () => goToStep(3));
+
+    // Экран 3: Дата по умолчанию (завтра)
+    const dateInput = document.getElementById('dateInput');
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    const yyyy = tomorrow.getFullYear();
+    const mm = String(tomorrow.getMonth() + 1).padStart(2, '0');
+    const dd = String(tomorrow.getDate()).padStart(2, '0');
+    dateInput.value = `${yyyy}-${mm}-${dd}`;
+    dateInput.min = new Date().toISOString().split('T')[0];
+
+    // Барабан выбора времени
+    const hourWheel = document.getElementById('hourWheel');
+    const minuteWheel = document.getElementById('minuteWheel');
+    const timeDisplay = document.getElementById('timeDisplay');
+    const timePopover = document.getElementById('timePopover');
+    const confirmTimeBtn = document.getElementById('confirmTimeBtn');
+    const resetTimeBtn = document.getElementById('resetTimeBtn');
+
+    function populateWheel(container, max, step = 1, type) {
+      for (let i = 0; i < max; i += step) {
+        const val = String(i).padStart(2, '0');
+        const item = document.createElement('div');
+        item.className = 'wheel-item';
+        item.textContent = val;
+        item.dataset.val = val;
+        item.addEventListener('click', () => {
+          container.scrollTo({
+            top: (i / step) * 36,
+            behavior: 'smooth'
+          });
+        });
+        container.appendChild(item);
+      }
+
+      container.addEventListener('scroll', () => {
+        const index = Math.round(container.scrollTop / 36);
+        const items = container.querySelectorAll('.wheel-item');
+        items.forEach((el, idx) => {
+          if (idx === index) {
+            el.classList.add('selected');
+            if (type === 'hour') state.hour = el.dataset.val;
+            if (type === 'minute') state.minute = el.dataset.val;
+            updateTimeLabel();
+          } else {
+            el.classList.remove('selected');
+          }
+        });
+      });
+    }
+
+    function updateTimeLabel() {
+      timeDisplay.textContent = `${state.hour}:${state.minute}`;
+    }
+
+    function setWheelPosition(hourStr, minStr) {
+      const hIdx = parseInt(hourStr, 10);
+      const mIdx = parseInt(minStr, 10);
+      hourWheel.scrollTop = hIdx * 36;
+      minuteWheel.scrollTop = mIdx * 36;
+      state.hour = hourStr;
+      state.minute = minStr;
+      updateTimeLabel();
+    }
+
+    populateWheel(hourWheel, 24, 1, 'hour');
+    populateWheel(minuteWheel, 60, 1, 'minute');
+
+    timeDisplay.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = timePopover.classList.toggle('open');
+      timeDisplay.classList.toggle('active-picker', isOpen);
+      if (isOpen) {
+        setWheelPosition(state.hour, state.minute);
+      }
+    });
+
+    confirmTimeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      timePopover.classList.remove('open');
+      timeDisplay.classList.remove('active-picker');
+    });
+
+    resetTimeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setWheelPosition('18', '00');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!timePopover.contains(e.target) && e.target !== timeDisplay) {
+        timePopover.classList.remove('open');
+        timeDisplay.classList.remove('active-picker');
+      }
+    });
+
+    // Форматирование даты на русском
+    function formatDateRu(isoDate) {
+      if (!isoDate) return 'Не выбрана';
+      const [y, m, d] = isoDate.split('-');
+      const months = [
+        'янв.', 'февр.', 'мар.', 'апр.', 'мая', 'июн.',
+        'июл.', 'авг.', 'сент.', 'окт.', 'нояб.', 'дек.'
+      ];
+      return `${parseInt(d, 10)} ${months[parseInt(m, 10) - 1]} ${y} г.`;
+    }
+
+    // Завершение и переход на экран 4
+    document.getElementById('finishBtn').addEventListener('click', () => {
+      const formattedDate = formatDateRu(dateInput.value);
+      const formattedTime = `${state.hour}:${state.minute}`;
+
+      document.getElementById('sumPlace').textContent = state.place;
+      document.getElementById('sumWalk').textContent = state.walk;
+      document.getElementById('sumDate').textContent = formattedDate;
+      document.getElementById('sumTime').textContent = formattedTime;
+
+      const messageText = `Привет! Я согласна погулять 💕\n\n🍽 Заведение: ${state.place}\n🌿 Прогулка: ${state.walk}\n📅 Дата: ${formattedDate}\n⏰ Время: ${formattedTime}`;
+
+      // Впиши сюда свой username в Telegram без @ (например: "durov"), если хочешь прямой переход в чат
+      const telegramUsername = "";
+      const tgUrl = telegramUsername
+        ? `https://t.me/${telegramUsername}?text=${encodeURIComponent(messageText)}`
+        : `https://t.me/share/url?url=${encodeURIComponent(' ')}&text=${encodeURIComponent(messageText)}`;
+
+      document.getElementById('tgShareBtn').href = tgUrl;
+
+      const copyBtn = document.getElementById('copyBtn');
+      copyBtn.onclick = () => {
+        navigator.clipboard.writeText(messageText).then(() => {
+          copyBtn.textContent = 'Скопировано! ✓';
+          setTimeout(() => {
+            copyBtn.textContent = 'Скопировать текст ответа';
+          }, 2000);
+        });
+      };
+
+      goToStep(4);
+    });
+  </script>
+</body>
+</html>
